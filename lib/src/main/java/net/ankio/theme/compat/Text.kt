@@ -15,6 +15,7 @@
 
 package net.ankio.theme.compat
 
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,6 +29,20 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 @Composable
 fun ThemeText(
     text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    when (LocalUiMode.current) {
+        UiMode.Material -> Text(text = text, style = style, color = color, modifier = modifier)
+        UiMode.Miuix -> MiuixText(text = text, style = style, color = color, modifier = modifier)
+    }
+}
+
+/** 富文本（如 HTML 转换结果）：Miuix 用 MiuixText，Material 用 Text */
+@Composable
+fun ThemeText(
+    text: AnnotatedString,
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier

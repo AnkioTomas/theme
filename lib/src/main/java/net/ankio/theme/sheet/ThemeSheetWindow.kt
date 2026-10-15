@@ -126,11 +126,18 @@ class ThemeSheetWindow(
     /** 播放退场动画后关闭。 */
     fun requestDismiss() {
         if (!dialog.isShowing) return
-        if (visible) visible = false else dismissNow()
+        if (!visible) return dismissNow()
+        visible = false
+        // 兜底：帧时钟停摆（窗口不可见、动画被禁用等）时退场回调可能不触发
+        dialog.window?.decorView?.postDelayed(::dismissNow, EXIT_TIMEOUT_MS)
     }
 
     /** 立即关闭（无动画）。 */
     fun dismissNow() {
         if (dialog.isShowing) runCatching { dialog.dismiss() }
+    }
+
+    private companion object {
+        const val EXIT_TIMEOUT_MS = 1000L
     }
 }

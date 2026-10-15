@@ -70,7 +70,10 @@ fun AutoTheme(
     val settings = appSettings ?: ThemeSettings.getAppSettings()
     val systemDark = isSystemInDarkTheme()
     val darkTheme = settings.colorMode.isDark || (settings.colorMode.isSystem && systemDark)
-    val extraColors = remember(darkTheme) { appExtraColors(darkTheme) }
+    val fixedPalette = !settings.colorMode.isMonet
+    val extraColors = remember(darkTheme, fixedPalette) {
+        if (fixedPalette) DesignPalette.extraColors(darkTheme) else appExtraColors(darkTheme)
+    }
 
     // 全局缩放：把当前设备 density 按用户设置的百分比放缩，影响所有子组件的 dp/sp。
     // 这是"显示比例"设置真正生效的入口 —— 修改 LocalDensity 后整棵子树自动按新密度重新测量。
@@ -108,18 +111,29 @@ private fun MaterialBlock(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val colorScheme = remember(appSettings.keyColor, darkTheme) {
-        resolveColorScheme(context, appSettings.keyColor, darkTheme)
+    val fixedPalette = !appSettings.colorMode.isMonet
+    val colorScheme = remember(appSettings.keyColor, darkTheme, fixedPalette) {
+        if (fixedPalette) DesignPalette.materialScheme(darkTheme)
+        else resolveColorScheme(context, appSettings.keyColor, darkTheme)
+    }
+    val tokens = remember(colorScheme, darkTheme, fixedPalette) {
+        DesignTokens(
+            colors = if (fixedPalette) DesignPalette.of(darkTheme)
+            else DesignPalette.fromScheme(colorScheme, darkTheme),
+            fixedPalette = fixedPalette,
+        )
     }
 
     LaunchedEffect(darkTheme) { applyStatusBarStyle(context, darkTheme) }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        shapes = appShapes(),
-        typography = AppTypography,
-        content = content
-    )
+    CompositionLocalProvider(LocalDesignTokens provides tokens) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = appShapes(),
+            typography = AppTypography,
+            content = content
+        )
+    }
 }
 
 /**
@@ -150,11 +164,21 @@ private fun MiuixWrapped(
     }
 
     val controller = remember(colorSchemeMode, darkTheme, appSettings.keyColor) {
-        MiuixThemeController(
-            colorSchemeMode = colorSchemeMode,
-            keyColor = if (appSettings.keyColor == 0) null else Color(appSettings.keyColor),
-            isDark = darkTheme
-        )
+        if (!appSettings.colorMode.isMonet) {
+            // 非 Monet：使用设计稿固定调色板（单一强调色）
+            MiuixThemeController(
+                colorSchemeMode = colorSchemeMode,
+                lightColors = DesignPalette.miuixColors(false),
+                darkColors = DesignPalette.miuixColors(true),
+                isDark = darkTheme
+            )
+        } else {
+            MiuixThemeController(
+                colorSchemeMode = colorSchemeMode,
+                keyColor = if (appSettings.keyColor == 0) null else Color(appSettings.keyColor),
+                isDark = darkTheme
+            )
+        }
     }
 
     // MiuixTheme 不设置 LocalContentColor（库默认 Color.Black），未显式传色的 Text/Icon 在深色下会发黑。
@@ -170,7 +194,9 @@ private fun MiuixWrapped(
  * 例如向 WebView 注入 CSS 变量。需先调用 [ThemeSettings.init]。
  */
 fun currentColorScheme(context: Context): ColorScheme =
-    resolveColorScheme(context, ThemeSettings.keyColor, ThemeSettings.shouldUseDarkTheme(context))
+    if (!ColorMode.fromValue(ThemeSettings.colorMode).isMonet)
+        DesignPalette.materialScheme(ThemeSettings.shouldUseDarkTheme(context))
+    else resolveColorScheme(context, ThemeSettings.keyColor, ThemeSettings.shouldUseDarkTheme(context))
 
 /** 解析 ColorScheme：keyColor==0 走系统动态色（API 31+），否则用种子色生成。 */
 private fun resolveColorScheme(

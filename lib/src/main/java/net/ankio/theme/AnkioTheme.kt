@@ -41,6 +41,11 @@ object AnkioTheme {
             }
         }
 
+    /** 设计令牌：颜色 / 尺寸 / 排版（见 [DesignTokens]） */
+    val design: DesignTokens
+        @Composable @ReadOnlyComposable
+        get() = LocalDesignTokens.current
+
     val textStyles: ThemeTextStyles
         @Composable @ReadOnlyComposable
         get() = when (LocalUiMode.current) {

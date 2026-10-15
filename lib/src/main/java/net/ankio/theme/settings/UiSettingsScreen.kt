@@ -82,8 +82,8 @@ fun UiSettingsScreen(
     // - Material UI 引擎：始终用 keyColor（动态色或种子色），始终显示
     // - Miuix UI 引擎：仅 colorMode 是 Monet* 时使用 keyColor，其它模式（默认调色板）下隐藏，
     //   避免向用户暴露「选了不生效」的设置项
-    val showThemeColorSection = UiMode.fromValue(uiMode) == UiMode.Material ||
-            ColorMode.fromValue(colorMode).isMonet
+    // 非 Monet 模式两套引擎都使用设计稿固定调色板，主题色仅在 Monet 下生效
+    val showThemeColorSection = ColorMode.fromValue(colorMode).isMonet
 
     Column(
         modifier = modifier

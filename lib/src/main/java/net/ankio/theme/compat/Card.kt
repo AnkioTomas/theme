@@ -50,7 +50,7 @@ import top.yukonga.miuix.kmp.utils.PressFeedbackType
 fun ThemeCard(
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.medium,
-    containerColor: Color = AnkioTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color = AnkioTheme.design.colors.card,
     contentColor: Color = AnkioTheme.colorScheme.onSurface,
     elevation: Dp = 0.dp,
     border: BorderStroke? = null,

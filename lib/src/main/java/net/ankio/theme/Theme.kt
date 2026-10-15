@@ -165,6 +165,13 @@ private fun MiuixWrapped(
     }
 }
 
+/**
+ * 非 Compose 场景读取当前配色（与 [AutoTheme] 一致：用户主题色 / 系统动态色 + 深浅模式）。
+ * 例如向 WebView 注入 CSS 变量。需先调用 [ThemeSettings.init]。
+ */
+fun currentColorScheme(context: Context): ColorScheme =
+    resolveColorScheme(context, ThemeSettings.keyColor, ThemeSettings.shouldUseDarkTheme(context))
+
 /** 解析 ColorScheme：keyColor==0 走系统动态色（API 31+），否则用种子色生成。 */
 private fun resolveColorScheme(
     context: Context,

@@ -200,6 +200,7 @@ internal fun ThemeColorSelector(
         shape = position.toShape(),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = topPad, bottom = bottomPad),
+            .padding(top = topPad, bottom = bottomPad)
+            .groupDivider(position, net.ankio.theme.AnkioTheme.design.colors.line),
     )
 }

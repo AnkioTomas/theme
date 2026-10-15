@@ -78,6 +78,7 @@ data class DesignDimens(
 @Immutable
 data class DesignType(
     val pageTitle: TextStyle = TextStyle(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold),
+    val subPageTitle: TextStyle = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
     val pageSubtitle: TextStyle = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
     val sectionLabel: TextStyle = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
     val bigNumber: TextStyle = TextStyle(

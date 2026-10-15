@@ -55,7 +55,8 @@ fun ThemeSettingSlider(
     ThemeCard(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = topPad, bottom = bottomPad),
+            .padding(top = topPad, bottom = bottomPad)
+            .groupDivider(position, net.ankio.theme.AnkioTheme.design.colors.line),
         shape = position.toShape(),
     ) {
         Column(

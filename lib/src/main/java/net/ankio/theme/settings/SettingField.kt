@@ -60,7 +60,8 @@ internal fun SettingFieldCard(
     ThemeCard(
         modifier = modifier
             .fillMaxWidth()
-            .settingGroupSpacing(position),
+            .settingGroupSpacing(position)
+            .groupDivider(position, net.ankio.theme.AnkioTheme.design.colors.line),
         shape = position.toShape(),
     ) {
         Column(

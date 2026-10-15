@@ -55,6 +55,7 @@ fun ThemeSettingDropdown(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .settingGroupSpacing(position),
+            .settingGroupSpacing(position)
+            .groupDivider(position, net.ankio.theme.AnkioTheme.design.colors.line),
     )
 }

@@ -30,6 +30,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,14 +50,14 @@ fun SettingCardPosition.toShape(): Shape = when (this) {
     SettingCardPosition.First -> RoundedCornerShape(
         topStart = 20.dp,
         topEnd = 20.dp,
-        bottomStart = 4.dp,
-        bottomEnd = 4.dp
+        bottomStart = 0.dp,
+        bottomEnd = 0.dp
     )
 
-    SettingCardPosition.Middle -> RoundedCornerShape(4.dp)
+    SettingCardPosition.Middle -> RoundedCornerShape(0.dp)
     SettingCardPosition.Last -> RoundedCornerShape(
-        topStart = 4.dp,
-        topEnd = 4.dp,
+        topStart = 0.dp,
+        topEnd = 0.dp,
         bottomStart = 20.dp,
         bottomEnd = 20.dp
     )
@@ -67,11 +70,24 @@ fun SettingCardPosition.toShape(): Shape = when (this) {
  * Single 上下都留 3dp。所有 Selector 共用此规则避免出现各自 hardcode padding。
  */
 fun SettingCardPosition.toVerticalPadding(): Pair<Dp, Dp> = when (this) {
-    SettingCardPosition.First -> 0.dp to 2.dp
-    SettingCardPosition.Middle -> 2.dp to 2.dp
-    SettingCardPosition.Last -> 2.dp to 0.dp
+    SettingCardPosition.First -> 0.dp to 0.dp
+    SettingCardPosition.Middle -> 0.dp to 0.dp
+    SettingCardPosition.Last -> 0.dp to 0.dp
     SettingCardPosition.Single -> 2.dp to 2.dp
 }
+
+/**
+ * 分组内分隔线（设计稿：同组各项连成一张卡片，项与项之间 0.5dp 细线，左侧缩进 16dp）。
+ * Middle / Last 在顶部画线；First / Single 不画。
+ */
+fun Modifier.groupDivider(position: SettingCardPosition, color: Color): Modifier =
+    if (position == SettingCardPosition.Middle || position == SettingCardPosition.Last) {
+        drawWithContent {
+            drawContent()
+            val inset = 16.dp.toPx()
+            drawLine(color, Offset(inset, 0f), Offset(size.width - inset, 0f), strokeWidth = 0.5.dp.toPx())
+        }
+    } else this
 
 /**
  * 通用设置项卡片：左侧图标、标题、副标题、右侧 Switch/下拉值。
@@ -101,7 +117,8 @@ fun SettingCard(
     ThemeCard(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = topPad, bottom = bottomPad),
+            .padding(top = topPad, bottom = bottomPad)
+            .groupDivider(position, AnkioTheme.design.colors.line),
         shape = position.toShape(),
         onClick = onClick,
     ) {
@@ -123,15 +140,15 @@ fun SettingCard(
                     .padding(horizontal = 8.dp)) {
                     ThemeText(
                         text = title,
-                        style = AnkioTheme.textStyles.title4,
-                        color = AnkioTheme.colorScheme.onSurface,
+                        style = AnkioTheme.design.type.rowTitle,
+                        color = AnkioTheme.design.colors.text,
                     )
                     if (subtitle != null) {
                         Spacer(Modifier.height(2.dp))
                         ThemeText(
                             text = subtitle,
-                            style = AnkioTheme.textStyles.footnote1,
-                            color = AnkioTheme.colorScheme.onSurfaceVariant,
+                            style = AnkioTheme.design.type.rowSub,
+                            color = AnkioTheme.design.colors.muted,
                         )
                     }
                 }

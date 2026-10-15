@@ -15,6 +15,7 @@
 
 package net.ankio.theme.compat
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,11 +32,13 @@ fun ThemeText(
     text: String,
     style: TextStyle,
     color: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> Text(text = text, style = style, color = color, modifier = modifier)
-        UiMode.Miuix -> MiuixText(text = text, style = style, color = color, modifier = modifier)
+        UiMode.Material -> Text(text = text, style = style, color = color, modifier = modifier, maxLines = maxLines, overflow = overflow)
+        UiMode.Miuix -> MiuixText(text = text, style = style, color = color, modifier = modifier, maxLines = maxLines, overflow = overflow)
     }
 }
 

@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import net.ankio.theme.AnkioTheme
@@ -73,15 +74,16 @@ fun ThemeSuperListPopup(
 
     when (LocalUiMode.current) {
         UiMode.Material -> Popup(
-            alignment = when (alignment) {
-                PopupPositionProvider.Align.Start -> Alignment.TopStart
-                PopupPositionProvider.Align.End -> Alignment.TopEnd
-                PopupPositionProvider.Align.TopStart -> Alignment.TopStart
-                PopupPositionProvider.Align.TopEnd -> Alignment.TopEnd
-                PopupPositionProvider.Align.BottomStart -> Alignment.BottomStart
-                PopupPositionProvider.Align.BottomEnd -> Alignment.BottomEnd
+            // 锚定在触发控件下方（空间不足时翻到上方），而不是按父布局对齐覆盖在控件上
+            popupPositionProvider = remember(alignment, offset, spacingPx(4)) {
+                AnchoredListPopupPositionProvider(
+                    alignEnd = alignment == PopupPositionProvider.Align.End ||
+                        alignment == PopupPositionProvider.Align.TopEnd ||
+                        alignment == PopupPositionProvider.Align.BottomEnd,
+                    offset = offset,
+                    verticalSpacingPx = 0,
+                )
             },
-            offset = offset,
             onDismissRequest = onDismissRequest,
         ) {
             Surface(
@@ -90,6 +92,7 @@ fun ThemeSuperListPopup(
                     .then(if (maxHeight != null) Modifier.heightIn(max = maxHeight) else Modifier),
                 shape = MaterialTheme.shapes.medium,
                 tonalElevation = 3.dp,
+                shadowElevation = 6.dp,
             ) {
                 val contentModifier = Modifier
                     .widthIn(min = minWidth)
@@ -182,5 +185,30 @@ fun ThemeListPopupItem(
             color = AnkioTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
+    }
+}
+
+@Composable
+private fun spacingPx(dp: Int): Int = with(androidx.compose.ui.platform.LocalDensity.current) { dp.dp.roundToPx() }
+
+/** Material 列表弹窗定位：默认在锚点下方左对齐（alignEnd 时右对齐），下方放不下则放到上方，并限制在窗口内 */
+internal class AnchoredListPopupPositionProvider(
+    private val alignEnd: Boolean,
+    private val offset: IntOffset,
+    private val verticalSpacingPx: Int,
+) : androidx.compose.ui.window.PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: androidx.compose.ui.unit.IntRect,
+        windowSize: androidx.compose.ui.unit.IntSize,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        popupContentSize: androidx.compose.ui.unit.IntSize,
+    ): IntOffset {
+        val maxX = (windowSize.width - popupContentSize.width).coerceAtLeast(0)
+        val rawX = if (alignEnd) anchorBounds.right - popupContentSize.width else anchorBounds.left
+        val x = (rawX + offset.x).coerceIn(0, maxX)
+        val below = anchorBounds.bottom + verticalSpacingPx + offset.y
+        val y = if (below + popupContentSize.height <= windowSize.height) below
+        else (anchorBounds.top - popupContentSize.height - verticalSpacingPx).coerceAtLeast(0)
+        return IntOffset(x, y)
     }
 }

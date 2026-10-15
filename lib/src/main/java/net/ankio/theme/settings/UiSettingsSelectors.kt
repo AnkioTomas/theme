@@ -56,7 +56,8 @@ internal fun SectionHeader(
         text = text,
         style = AnkioTheme.textStyles.footnote1,
         color = AnkioTheme.colorScheme.primary,
-        modifier = modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+        // 与设置卡片内容起点对齐（原 4dp 贴边）
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
     )
 }
 

@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import net.ankio.theme.AnkioTheme
@@ -94,8 +95,11 @@ fun ThemeSuperListPopup(
                 tonalElevation = 3.dp,
                 shadowElevation = 6.dp,
             ) {
+                // 按最宽条目收缩宽度（条目用 fillMaxWidth），避免弹窗撑满整屏；
+                // Lazy 内容（enableContainerScroll=false）不支持固有尺寸测量，仅限制最大宽度
                 val contentModifier = Modifier
-                    .widthIn(min = minWidth)
+                    .then(if (enableContainerScroll) Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max) else Modifier)
+                    .widthIn(min = minWidth, max = 320.dp)
                     .then(if (maxHeight != null) Modifier.heightIn(max = maxHeight) else Modifier)
                 if (enableContainerScroll) {
                     val scrollState = rememberScrollState()

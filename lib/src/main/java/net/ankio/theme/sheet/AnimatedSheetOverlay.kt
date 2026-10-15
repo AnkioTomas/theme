@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -96,6 +97,8 @@ internal fun AnimatedSheetOverlay(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                // 限高：面板最高到状态栏下沿
+                .statusBarsPadding()
                 .zIndex(1f)
                 .onSizeChanged { sheetHeightPx = it.height }
                 .graphicsLayer {

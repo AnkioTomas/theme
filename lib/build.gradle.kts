@@ -65,7 +65,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.service)
-    implementation(libs.material)
+    // HCT / TonalSpot 取色（纯 Kotlin，miuix 亦依赖）；不再依赖 com.google.android.material View 库
+    implementation(libs.materialkolor.utilities)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
 

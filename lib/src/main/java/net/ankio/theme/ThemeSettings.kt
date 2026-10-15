@@ -19,7 +19,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import androidx.core.content.edit
-import com.google.android.material.color.DynamicColors
 import kotlin.math.roundToInt
 import kotlin.ranges.ClosedFloatingPointRange
 
@@ -128,7 +127,7 @@ object ThemeSettings {
 
     /** 解析后的 keyColor：0=跟随系统动态色，否则为种子色 ARGB */
     val keyColor: Int
-        get() = if (followSystemAccent && DynamicColors.isDynamicColorAvailable()) 0
+        get() = if (followSystemAccent && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) 0
         else seedColorFromThemeKey(themeColor)
 
     /** 转 AppCompatDelegate 夜模式（返回值与 MODE_NIGHT_* 一致） */

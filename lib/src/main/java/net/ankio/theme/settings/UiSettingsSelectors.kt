@@ -46,7 +46,7 @@ import net.ankio.theme.themeKeyOptions
 import net.ankio.theme.themeKeyToDisplayNameResId
 import top.yukonga.miuix.kmp.basic.SpinnerEntry
 
-/** 分区标题，使用主题色 */
+/** 分区标题（设计令牌：sectionLabel + muted） */
 @Composable
 internal fun SectionHeader(
     text: String,
@@ -54,8 +54,9 @@ internal fun SectionHeader(
 ) {
     ThemeText(
         text = text,
-        style = AnkioTheme.textStyles.footnote1,
-        color = AnkioTheme.colorScheme.primary,
+        // 设计稿：分区标题为灰色小字
+        style = AnkioTheme.design.type.sectionLabel,
+        color = AnkioTheme.design.colors.muted,
         // 与设置卡片内容起点对齐（原 4dp 贴边）
         modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
     )

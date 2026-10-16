@@ -102,6 +102,9 @@ fun Modifier.groupDivider(position: SettingCardPosition, color: Color): Modifier
  * @param trailingValue 下拉时右侧显示的值，与 trailing 二选一
  * @param position 分组位置，Single 时独立圆角+间距，First/Middle/Last 时连在一起
  */
+/** 设置行是否显示左侧图标（设计稿二级设置页为纯文字行，可通过此开关关闭） */
+val LocalSettingIcons = androidx.compose.runtime.staticCompositionLocalOf { true }
+
 @Composable
 fun SettingCard(
     icon: @Composable () -> Unit,
@@ -129,7 +132,8 @@ fun SettingCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
+                val showIcon = LocalSettingIcons.current
+                if (showIcon) Box(
                     modifier = Modifier.size(40.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -137,7 +141,7 @@ fun SettingCard(
                 }
                 Column(Modifier
                     .weight(1f)
-                    .padding(horizontal = 8.dp)) {
+                    .padding(start = if (showIcon) 8.dp else 0.dp, end = 8.dp)) {
                     ThemeText(
                         text = title,
                         style = AnkioTheme.design.type.rowTitle,

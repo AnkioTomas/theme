@@ -20,8 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import net.ankio.theme.AnkioTheme
-import net.ankio.theme.LocalUiMode
-import net.ankio.theme.UiMode
 import top.yukonga.miuix.kmp.basic.NumberPicker as MiuixNumberPicker
 import top.yukonga.miuix.kmp.basic.NumberPickerDefaults
 
@@ -42,19 +40,17 @@ fun ThemeNumberPicker(
     textStyle: TextStyle = AnkioTheme.textStyles.title1,
     itemHeight: Dp = NumberPickerDefaults.ItemHeight,
 ) {
-    when (LocalUiMode.current) {
-        UiMode.Material, UiMode.Miuix -> MiuixNumberPicker(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier,
-            enabled = enabled,
-            range = range,
-            label = label,
-            visibleItemCount = visibleItemCount,
-            wrapAround = wrapAround,
-            colors = NumberPickerDefaults.colors(),
-            textStyle = textStyle,
-            itemHeight = itemHeight,
-        )
-    }
+    MiuixNumberPicker(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        enabled = enabled,
+        range = range,
+        label = label,
+        visibleItemCount = visibleItemCount,
+        wrapAround = wrapAround,
+        colors = NumberPickerDefaults.colors(),
+        textStyle = textStyle,
+        itemHeight = itemHeight,
+    )
 }

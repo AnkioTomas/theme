@@ -52,6 +52,9 @@ class ThemeSheetWindow(
     override val viewModelStore = ViewModelStore()
 
     private var visible by mutableStateOf(false)
+
+    /** 退场兜底任务，持有引用以便重开时取消上一轮未触发的 dismissNow */
+    private var fallbackDismiss: Runnable? = null
     private var content: @Composable (dismiss: () -> Unit) -> Unit = {}
 
     private val dialog: ComponentDialog = ComponentDialog(context, android.R.style.Theme_Translucent_NoTitleBar).apply {
@@ -98,6 +101,7 @@ class ThemeSheetWindow(
 
     fun show(content: @Composable (dismiss: () -> Unit) -> Unit) {
         if (dialog.isShowing) return
+        cancelFallbackDismiss()
         this.content = content
         val view = ComposeView(dialog.context).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
@@ -129,12 +133,25 @@ class ThemeSheetWindow(
         if (!visible) return dismissNow()
         visible = false
         // 兜底：帧时钟停摆（窗口不可见、动画被禁用等）时退场回调可能不触发
-        dialog.window?.decorView?.postDelayed(::dismissNow, EXIT_TIMEOUT_MS)
+        val task = Runnable {
+            fallbackDismiss = null
+            dismissNow()
+        }
+        fallbackDismiss = task
+        dialog.window?.decorView?.postDelayed(task, EXIT_TIMEOUT_MS)
     }
 
     /** 立即关闭（无动画）。 */
     fun dismissNow() {
-        if (dialog.isShowing) runCatching { dialog.dismiss() }
+        cancelFallbackDismiss()
+        if (dialog.isShowing) try { dialog.dismiss() } catch (_: Exception) {}
+    }
+
+    private fun cancelFallbackDismiss() {
+        fallbackDismiss?.let { task ->
+            fallbackDismiss = null
+            dialog.window?.decorView?.removeCallbacks(task)
+        }
     }
 
     private companion object {

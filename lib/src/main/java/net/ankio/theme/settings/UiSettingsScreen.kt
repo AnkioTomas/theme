@@ -15,15 +15,10 @@
 
 package net.ankio.theme.settings
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material3.Icon
@@ -40,7 +35,6 @@ import net.ankio.theme.AnkioTheme
 import net.ankio.theme.ColorMode
 import net.ankio.theme.R
 import net.ankio.theme.ThemeSettings
-import net.ankio.theme.UiMode
 import net.ankio.theme.themeKeyOptions
 
 /**
@@ -62,7 +56,6 @@ data class UiSettingsOptions(
  *   供外层已提供滚动的页面嵌入使用。
  * @param onThemeChanged 主题变更后回调，如 setDefaultNightMode + activity.recreate()
  */
-@SuppressLint("RememberReturnType")
 @Composable
 fun UiSettingsScreen(
     options: UiSettingsOptions = UiSettingsOptions(),

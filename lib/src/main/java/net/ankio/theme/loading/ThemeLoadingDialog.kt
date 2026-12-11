@@ -103,7 +103,7 @@ class ThemeLoadingDialog(private val context: Context) : ViewModelStoreOwner {
     }
 
     fun close() {
-        dialog?.takeIf { it.isShowing }?.let { runCatching { it.dismiss() } }
+        dialog?.takeIf { it.isShowing }?.let { try { it.dismiss() } catch (_: Exception) {} }
         dialog = null
         viewModelStore.clear()
     }

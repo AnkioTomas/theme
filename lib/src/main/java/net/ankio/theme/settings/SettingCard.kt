@@ -66,8 +66,10 @@ fun SettingCardPosition.toShape(): Shape = when (this) {
 }
 
 /**
- * 分组内卡片的上下间距：First 顶部贴上一项、Last 底部贴下一项，Middle 两侧都留 3dp，
- * Single 上下都留 3dp。所有 Selector 共用此规则避免出现各自 hardcode padding。
+ * 分组内卡片的上下间距。
+ * First/Middle/Last 均无额外间距（由 groupDivider 画线分隔）；
+ * Single 上下各留 2dp 间距，避免独立卡片贴边。
+ * 所有 Selector 共用此规则避免出现各自 hardcode padding。
  */
 fun SettingCardPosition.toVerticalPadding(): Pair<Dp, Dp> = when (this) {
     SettingCardPosition.First -> 0.dp to 0.dp
@@ -89,6 +91,9 @@ fun Modifier.groupDivider(position: SettingCardPosition, color: Color): Modifier
         }
     } else this
 
+/** 设置行是否显示左侧图标（设计稿二级设置页为纯文字行，可通过此开关关闭） */
+val LocalSettingIcons = androidx.compose.runtime.staticCompositionLocalOf { true }
+
 /**
  * 通用设置项卡片：左侧图标、标题、副标题、右侧 Switch/下拉值。
  * 供 UI 引擎、主题模式、动态颜色等设置项复用。
@@ -102,9 +107,6 @@ fun Modifier.groupDivider(position: SettingCardPosition, color: Color): Modifier
  * @param trailingValue 下拉时右侧显示的值，与 trailing 二选一
  * @param position 分组位置，Single 时独立圆角+间距，First/Middle/Last 时连在一起
  */
-/** 设置行是否显示左侧图标（设计稿二级设置页为纯文字行，可通过此开关关闭） */
-val LocalSettingIcons = androidx.compose.runtime.staticCompositionLocalOf { true }
-
 @Composable
 fun SettingCard(
     icon: @Composable () -> Unit,

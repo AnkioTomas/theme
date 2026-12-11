@@ -12,9 +12,11 @@ import androidx.compose.ui.graphics.Color
 sealed interface ThemeButtonStyle {
 
     /** 主按钮：Miuix `buttonColorsPrimary` + `onPrimary` 文案。 */
+    @Immutable
     data object Primary : ThemeButtonStyle
 
     /** 次要按钮：Miuix `secondaryVariant` 底 + `onSurfaceContainer` 文案。 */
+    @Immutable
     data object Secondary : ThemeButtonStyle
 
     /**

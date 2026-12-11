@@ -6,10 +6,12 @@ package net.ankio.theme.demo.catalog
 
 import androidx.compose.runtime.Composable
 import net.ankio.theme.demo.gallery.ButtonsSection
+import net.ankio.theme.demo.gallery.FloatingNavAndBlurSection
 import net.ankio.theme.demo.gallery.ContainersSection
 import net.ankio.theme.demo.gallery.DisplaySection
 import net.ankio.theme.demo.gallery.FormsSection
 import net.ankio.theme.demo.gallery.IconsSection
+import net.ankio.theme.demo.gallery.LoadingSection
 import net.ankio.theme.demo.gallery.NavigationBarSection
 import net.ankio.theme.demo.gallery.NavigationRailSection
 import net.ankio.theme.demo.gallery.OverviewSection
@@ -57,8 +59,10 @@ enum class DemoCategory(
     NavigationRail(DemoGroup.Navigation, "侧边导航", "ThemeNavigationRail 大屏布局"),
     PullToRefresh(DemoGroup.Navigation, "下拉刷新", "ThemePullToRefresh"),
 
+    FloatingNavAndBlur(DemoGroup.Navigation, "悬浮底栏与模糊", "ThemeFloatingNavigationBar / Modifier.themeBlur"),
     Toast(DemoGroup.Feedback, "Toast", "ThemeToast 与权限说明"),
     Sheet(DemoGroup.Feedback, "底部弹层", "ThemeSheet / ThemeBottomSheet"),
+    Loading(DemoGroup.Feedback, "加载卡片", "ThemeLoadingContent / ThemeLoadingDialog"),
 
     SettingsWidgets(DemoGroup.Settings, "设置项组件", "SettingCard / Switch / Dropdown 等"),
     ;
@@ -89,8 +93,10 @@ fun DemoCategory.Content() {
         DemoCategory.NavigationBar -> NavigationBarSection()
         DemoCategory.NavigationRail -> NavigationRailSection()
         DemoCategory.PullToRefresh -> PullToRefreshSection()
+        DemoCategory.FloatingNavAndBlur -> FloatingNavAndBlurSection()
         DemoCategory.Toast -> ToastSection()
         DemoCategory.Sheet -> SheetSection()
+        DemoCategory.Loading -> LoadingSection()
         DemoCategory.SettingsWidgets -> SettingsWidgetsSection()
     }
 }

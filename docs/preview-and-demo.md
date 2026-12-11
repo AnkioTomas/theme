@@ -100,6 +100,7 @@ lib/src/debug/.../preview/compat/ButtonPreview.kt
 | `preview/settings/` | SettingCard、ThemeSetting*（含 TextField/Combo 框旁按钮）、UiSettingsScreen |
 | `preview/sheet/` | `ThemeBottomSheet`、`SheetContainer`（顶圆角 / 全圆角） |
 | `preview/toast/` | Toast 样式（非 overlay） |
+| `preview/loading/` | `ThemeLoadingContent` 加载卡片 |
 | `preview/ShapePreview.kt` | 形状令牌 |
 
 ---
@@ -136,7 +137,7 @@ MainActivity
 | 输入 | 表单、下拉与搜索 |
 | 容器 | 容器、进度 |
 | 导航 | 顶栏、标签、底栏、侧栏、下拉刷新 |
-| 反馈 | Toast、底部弹层 |
+| 反馈 | Toast、底部弹层、加载卡片 |
 | 设置 | 设置项组件、UiSettingsScreen |
 
 每个 Section 对应 `demo/gallery/*Section.kt`，与 [组件文档](components/README.md) 一一对应。

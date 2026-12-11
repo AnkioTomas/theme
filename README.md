@@ -8,18 +8,18 @@ Compose 主题与组件库：在 **Miuix KMP** 与 **Material 3** 之间提供�
 
 ## 文档
 
-**完整说明、每个组件的 API / 参数 / 双栈差异，见 [Wiki](wiki/README.md)。**
+**完整说明、每个组件的 API / 参数 / 双栈差异，见 [Wiki](docs/README.md)。**
 
 | 你想… | 从这里开始 |
 |--------|------------|
-| 接入项目 | [快速开始](wiki/getting-started.md) |
-| 多页 App 壳（Nav + TopBar + BottomBar） | [应用布局框架 ThemeApp](wiki/layout.md) |
-| 查某个 `Theme*` 组件 | [组件完整索引](wiki/components/README.md) |
-| 主题 / ColorMode / 语义色 | [主题体系](wiki/theme-system.md) |
-| 设置页、`UiSettingsScreen` | [设置页组件](wiki/settings-widgets.md) |
-| `ThemeSheet` / `ThemeToast` | [底部弹层](wiki/sheet.md) · [Toast](wiki/toast.md) |
-| Studio 预览、`@PreviewAll` | [预览与 Demo](wiki/preview-and-demo.md) |
-| 架构与 Miuix/Material 差异 | [架构与设计](wiki/architecture.md) |
+| 接入项目 | [快速开始](docs/getting-started.md) |
+| 多页 App 壳（Nav + TopBar + BottomBar） | [应用布局框架 ThemeApp](docs/layout.md) |
+| 查某个 `Theme*` 组件 | [组件完整索引](docs/components/README.md) |
+| 主题 / ColorMode / 语义色 | [主题体系](docs/theme-system.md) |
+| 设置页、`UiSettingsScreen` | [设置页组件](docs/settings-widgets.md) |
+| `ThemeSheet` / `ThemeToast` | [底部弹层](docs/sheet.md) · [Toast](docs/toast.md) |
+| Studio 预览、`@PreviewAll` | [预览与 Demo](docs/preview-and-demo.md) |
+| 架构与 Miuix/Material 差异 | [架构与设计](docs/architecture.md) |
 
 ---
 
@@ -27,7 +27,7 @@ Compose 主题与组件库：在 **Miuix KMP** 与 **Material 3** 之间提供�
 
 - **一套 API，两套引擎** — `LocalUiMode` 在 Miuix / Material 间切换，业务不写 `if (Miuix)`。
 - **统一令牌** — `AnkioTheme.colorScheme`、`AnkioTheme.textStyles`、语义色 `semantic.*`。
-- **42+ 兼容组件** — 按钮、表单、导航、弹窗、进度、模糊、悬浮底栏等，见 [组件索引](wiki/components/README.md)。
+- **42+ 兼容组件** — 按钮、表单、导航、弹窗、进度、模糊、悬浮底栏等，见 [组件索引](docs/components/README.md)。
 - **毛玻璃模糊** — `Modifier.themeBlur(radius)`，API 31+ GPU 加速 RenderEffect，API 30 软件回退。
 - **悬浮底栏** — `ThemeFloatingNavigationBar`，圆角 + 模糊 + 离边距，Miuix 委托原生 `FloatingNavigationBar`。
 - **AMOLED 纯黑** — `ColorMode.DARK_AMOLED` 在 Material / Miuix 双引擎下 `background` / `surface` 压成 `Color.Black`。
@@ -98,7 +98,7 @@ class MainActivity : BaseComposeActivity() {
 
 主题变更后：`recreateForThemeChange()`
 
-手动包裹、`ThemeSettings` 字段说明见 [快速开始](wiki/getting-started.md)。
+手动包裹、`ThemeSettings` 字段说明见 [快速开始](docs/getting-started.md)。
 
 ---
 
@@ -140,7 +140,7 @@ Box(
 }
 ```
 
-约定：`ThemeText` 需显式 `color`；按钮内优先 `ThemeButtonLabel` 或 `text` 重载。详见 [Wiki 通用约定](wiki/README.md)。
+约定：`ThemeText` 需显式 `color`；按钮内优先 `ThemeButtonLabel` 或 `text` 重载。详见 [Wiki 通用约定](docs/README.md)。
 
 ---
 
@@ -148,19 +148,19 @@ Box(
 
 | 分类 | 文档 | 代表 API |
 |------|------|----------|
-| 按钮 | [buttons](wiki/components/buttons.md) | `ThemePrimaryButton`, `ThemeButtonGroup`, `ThemeFloatingActionButton` |
-| 文本/图标 | [text-icons](wiki/components/text-icons.md) | `ThemeText`, `ThemeIcon`, `ThemeSmallTitle` |
-| 容器 | [containers](wiki/components/containers.md) | `ThemeSurface`, `ThemeCard`, `ThemeFloatingToolbar` |
-| 表单 | [forms](wiki/components/forms.md) | `ThemeTextField`, `ThemeSearchBar`, `ThemeSuperSpinner` |
-| 导航 | [navigation](wiki/components/navigation.md) | `ThemeTopAppBar`, `ThemeNavigationBar`, `ThemeFloatingNavigationBar`, `ThemeTabRow` |
-| 反馈 | [feedback](wiki/components/feedback.md) | `ThemePullToRefresh`, `ThemeProgressIndicator` |
-| 弹窗 | [popups](wiki/components/popups.md) | `ThemeSuperListPopup`, `ThemeSuperDropdown` |
+| 按钮 | [buttons](docs/components/buttons.md) | `ThemePrimaryButton`, `ThemeButtonGroup`, `ThemeFloatingActionButton` |
+| 文本/图标 | [text-icons](docs/components/text-icons.md) | `ThemeText`, `ThemeIcon`, `ThemeSmallTitle` |
+| 容器 | [containers](docs/components/containers.md) | `ThemeSurface`, `ThemeCard`, `ThemeFloatingToolbar` |
+| 表单 | [forms](docs/components/forms.md) | `ThemeTextField`, `ThemeSearchBar`, `ThemeSuperSpinner` |
+| 导航 | [navigation](docs/components/navigation.md) | `ThemeTopAppBar`, `ThemeNavigationBar`, `ThemeFloatingNavigationBar`, `ThemeTabRow` |
+| 反馈 | [feedback](docs/components/feedback.md) | `ThemePullToRefresh`, `ThemeProgressIndicator` |
+| 弹窗 | [popups](docs/components/popups.md) | `ThemeSuperListPopup`, `ThemeSuperDropdown` |
 | 模糊 | — | `Modifier.themeBlur(radius)` |
-| 设置 | [settings-widgets](wiki/settings-widgets.md) | `SettingCard`, `UiSettingsScreen` |
-| Sheet | [sheet](wiki/sheet.md) | `ThemeSheet.show`, `ThemeBottomSheet` |
-| Toast | [toast](wiki/toast.md) | `ThemeToast.show` |
+| 设置 | [settings-widgets](docs/settings-widgets.md) | `SettingCard`, `UiSettingsScreen` |
+| Sheet | [sheet](docs/sheet.md) | `ThemeSheet.show`, `ThemeBottomSheet` |
+| Toast | [toast](docs/toast.md) | `ThemeToast.show` |
 
-完整列表（含每个参数说明）：[wiki/components/README.md](wiki/components/README.md)
+完整列表（含每个参数说明）：[docs/components/README.md](docs/components/README.md)
 
 ---
 
@@ -170,7 +170,7 @@ Box(
 ./gradlew :theme-demo:installDebug
 ```
 
-`app` 模块提供 **组件目录**（按钮、表单、导航、悬浮底栏、模糊、Toast、Sheet 等），与 Wiki 分类一一对应。结构见 [预览与 Demo](wiki/preview-and-demo.md)。
+`app` 模块提供 **组件目录**（按钮、表单、导航、悬浮底栏、模糊、Toast、Sheet 等），与 Wiki 分类一一对应。结构见 [预览与 Demo](docs/preview-and-demo.md)。
 
 ---
 

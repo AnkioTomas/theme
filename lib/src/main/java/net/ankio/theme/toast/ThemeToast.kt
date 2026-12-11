@@ -169,7 +169,11 @@ object ThemeToast {
                 Position.Bottom -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             }
             x = config.offsetX
-            val edgeMarginPx = (EDGE_MARGIN_DP * ctx.resources.displayMetrics.density).toInt()
+            // 悬浮窗边距是 WindowManager 层的 px，不走 Compose 的 LocalDensity，
+            // 因此手动乘上「显示比例」，否则缩放后 Toast 会贴边。
+            val percentage = runCatching { ThemeSettings.displayPercentage }.getOrElse { 100 }
+            val density = ctx.resources.displayMetrics.density * (percentage / 100f)
+            val edgeMarginPx = (EDGE_MARGIN_DP * density).toInt()
             y = when (config.position) {
                 Position.Top -> edgeMarginPx + config.offsetY
                 Position.Center -> config.offsetY

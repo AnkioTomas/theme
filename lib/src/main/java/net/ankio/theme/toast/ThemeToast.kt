@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.PixelFormat
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -32,7 +31,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -45,9 +43,12 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import net.ankio.theme.ThemeSettings
+import net.ankio.theme.AutoTheme
+import net.ankio.theme.AnkioTheme
+import net.ankio.theme.LocalUiMode
+import net.ankio.theme.UiMode
 import net.ankio.theme.compose.OverlayLifecycleOwner
-import net.ankio.theme.appExtraColors
-import net.ankio.theme.colorSchemeFromSeed
+import androidx.compose.runtime.CompositionLocalProvider
 import java.lang.ref.WeakReference
 
 object ThemeToast {
@@ -74,7 +75,6 @@ object ThemeToast {
 
     private const val DURATION_MS = 3_000L
     private const val EDGE_MARGIN_DP = 80
-    private const val DEFAULT_SEED = 0xFF6750A4.toInt()
 
     private var appContext: Application? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -128,8 +128,10 @@ object ThemeToast {
         val composeView = ComposeView(ctx).apply {
             owner.attach(this)
             setContent {
-                MaterialTheme(colorScheme = colorSchemeFromSeed(DEFAULT_SEED, darkTheme)) {
-                    OverlayToastContent(message, style, darkTheme, trailingContent)
+                CompositionLocalProvider(LocalUiMode provides UiMode.fromValue(ThemeSettings.uiMode)) {
+                    AutoTheme {
+                        OverlayToastContent(message, style, darkTheme, trailingContent)
+                    }
                 }
             }
         }
@@ -190,10 +192,10 @@ object ThemeToast {
         private val viewRef = WeakReference(view)
 
         fun detach() {
-            runCatching {
-                val v = viewRef.get() ?: return@runCatching
+            try {
+                val v = viewRef.get() ?: return
                 if (v.isAttachedToWindow) wm.removeViewImmediate(v)
-            }
+            } catch (_: Exception) {}
             owner.destroy()
         }
     }
@@ -213,13 +215,13 @@ internal fun OverlayToastContent(
     darkTheme: Boolean,
     trailingContent: (@Composable () -> Unit)?,
 ) {
-    val extra = appExtraColors(darkTheme)
+    val semantic = AnkioTheme.colorScheme.semantic
     val visuals = when (style) {
-        ThemeToast.Style.Debug -> ToastVisuals(Icons.Rounded.Notifications, extra.debug.text, Color.White)
-        ThemeToast.Style.Error -> ToastVisuals(Icons.Rounded.Warning, extra.error.text, Color.White)
-        ThemeToast.Style.Success -> ToastVisuals(Icons.Rounded.Check, extra.success.text, Color.White)
-        ThemeToast.Style.Warning -> ToastVisuals(Icons.Rounded.Warning, extra.warning.text, Color.White)
-        ThemeToast.Style.Info -> ToastVisuals(Icons.Rounded.Info, extra.info.text, Color.White)
+        ThemeToast.Style.Debug -> ToastVisuals(Icons.Rounded.Notifications, semantic.debug.text, Color.White)
+        ThemeToast.Style.Error -> ToastVisuals(Icons.Rounded.Warning, semantic.error.text, Color.White)
+        ThemeToast.Style.Success -> ToastVisuals(Icons.Rounded.Check, semantic.success.text, Color.White)
+        ThemeToast.Style.Warning -> ToastVisuals(Icons.Rounded.Warning, semantic.warning.text, Color.White)
+        ThemeToast.Style.Info -> ToastVisuals(Icons.Rounded.Info, semantic.info.text, Color.White)
     }
 
     Box(
@@ -237,7 +239,7 @@ internal fun OverlayToastContent(
             Text(
                 text = message,
                 color = visuals.signal,
-                style = MaterialTheme.typography.bodyMedium,
+                style = AnkioTheme.textStyles.body2,
                 modifier = Modifier.weight(1f, fill = false),
             )
             trailingContent?.invoke()

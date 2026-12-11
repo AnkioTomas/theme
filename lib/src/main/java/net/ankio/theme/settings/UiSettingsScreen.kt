@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -46,14 +47,21 @@ data class UiSettingsOptions(
     val uiModeEntries: List<Pair<String, String>> = emptyList(),
     val colorModeEntries: List<Pair<Int, String>> = emptyList(),
     val themeColorEntries: List<Pair<String, String>> = emptyList(),
+    /** 是否展示「显示比例」滑条，false 时整个显示分组仅剩 AMOLED 纯黑开关 */
+    val showDisplayScale: Boolean = true,
 )
 
 /**
- * 独立的 UI 设置组件。
- * 展示：UI 风格、颜色模式、跟随系统强调色、主题色选择。
- * 需在 [ThemeSettings.init] 后使用，配置由 theme 库直接管理。
+ * 独立的 UI 设置组件（sukiSU Ultra 风格分组）。
  *
- *   供外层已提供滚动的页面嵌入使用。
+ * - **外观**：UI 引擎、颜色模式、动态颜色开关、主题色选择（仅 Monet 模式显示）
+ * - **显示**：显示比例滑条 + AMOLED 纯黑开关
+ *
+ * AMOLED 开关与颜色模式共享同一份配置：开关打开即等价于选择
+ * `ColorMode.DARK_AMOLED`（深色 + 纯黑背景），反向同理回落到普通深色。
+ *
+ * 需在 [ThemeSettings.init] 后使用，配置由 theme 库直接管理。
+ * 供外层已提供滚动的页面嵌入使用。
  * @param onThemeChanged 主题变更后回调，如 setDefaultNightMode + activity.recreate()
  */
 @Composable
@@ -78,11 +86,14 @@ fun UiSettingsScreen(
     // 非 Monet 模式两套引擎都使用设计稿固定调色板，主题色仅在 Monet 下生效
     val showThemeColorSection = ColorMode.fromValue(colorMode).isMonet
 
+    // AMOLED 开关与 ColorMode.DARK_AMOLED 共享单一数据源（ThemeSettings.colorMode）
+    val amoledBlack = colorMode == ColorMode.DARK_AMOLED.value
+
     Column(
         modifier = modifier
             .fillMaxWidth()
     ) {
-        SectionHeader(text = stringResource(R.string.theme_section_style))
+        SectionHeader(text = stringResource(R.string.theme_section_appearance))
         UiModeSelector(
             value = uiMode,
             onValueChange = {
@@ -101,42 +112,20 @@ fun UiSettingsScreen(
                 onThemeChanged()
             },
             entries = colorModeEntries,
+            // 「主题色」开关始终紧随其后，故 ColorMode 固定为 Middle
             position = SettingCardPosition.Middle,
         )
-        // 拖动中只改本地 state；松手再写 SP 并 recreate，避免每帧持久化
-        ThemeSettingSlider(
-            title = stringResource(R.string.theme_display_percentage),
-            summary = stringResource(R.string.theme_display_percentage_summary),
-            value = displayPercentage.toFloat(),
-            onValueChange = { displayPercentage = ThemeSettings.snapDisplayPercentage(it) },
-            onValueChangeFinished = {
-                ThemeSettings.displayPercentage = displayPercentage
+        FollowSystemAccentSwitch(
+            checked = followSystemAccent,
+            onCheckedChange = {
+                followSystemAccent = it
+                ThemeSettings.followSystemAccent = it
                 onThemeChanged()
             },
-            valueRange = ThemeSettings.displayPercentageValueRange,
-            steps = ThemeSettings.displayPercentageSliderSteps,
-            valueLabel = "$displayPercentage%",
-            startAction = {
-                Icon(
-                    imageVector = Icons.Filled.Percent,
-                    contentDescription = null,
-                    tint = AnkioTheme.colorScheme.primary,
-                )
-            },
-            position = SettingCardPosition.Last,
+            position = if (showThemeColorSection) SettingCardPosition.Middle else SettingCardPosition.Last,
         )
-
+        // 仅当颜色源真正参与渲染时才暴露主题色选择（见 showThemeColorSection 注释）
         if (showThemeColorSection) {
-            SectionHeader(text = stringResource(R.string.theme_section_color))
-            FollowSystemAccentSwitch(
-                checked = followSystemAccent,
-                onCheckedChange = {
-                    followSystemAccent = it
-                    ThemeSettings.followSystemAccent = it
-                    onThemeChanged()
-                },
-                position = SettingCardPosition.First,
-            )
             ThemeColorSelector(
                 value = themeColor,
                 onValueChange = {
@@ -151,6 +140,51 @@ fun UiSettingsScreen(
                 position = SettingCardPosition.Last,
             )
         }
+
+        SectionHeader(text = stringResource(R.string.theme_section_display))
+        if (options.showDisplayScale) {
+            // 拖动中只改本地 state；松手再写 SP 并 recreate，避免每帧持久化
+            ThemeSettingSlider(
+                title = stringResource(R.string.theme_display_percentage),
+                summary = stringResource(R.string.theme_display_percentage_summary),
+                value = displayPercentage.toFloat(),
+                onValueChange = { displayPercentage = ThemeSettings.snapDisplayPercentage(it) },
+                onValueChangeFinished = {
+                    ThemeSettings.displayPercentage = displayPercentage
+                    onThemeChanged()
+                },
+                valueRange = ThemeSettings.displayPercentageValueRange,
+                steps = ThemeSettings.displayPercentageSliderSteps,
+                valueLabel = "$displayPercentage%",
+                startAction = {
+                    Icon(
+                        imageVector = Icons.Filled.Percent,
+                        contentDescription = null,
+                        tint = AnkioTheme.colorScheme.primary,
+                    )
+                },
+                position = if (!amoledBlack) SettingCardPosition.First else SettingCardPosition.Single,
+            )
+        }
+        ThemeSettingSwitch(
+            title = stringResource(R.string.theme_amoled_black),
+            summary = stringResource(R.string.theme_amoled_black_summary),
+            checked = amoledBlack,
+            onCheckedChange = { enabled ->
+                val target = if (enabled) ColorMode.DARK_AMOLED.value else ColorMode.DARK.value
+                colorMode = target
+                ThemeSettings.colorMode = target
+                onThemeChanged()
+            },
+            startAction = {
+                Icon(
+                    imageVector = Icons.Filled.BrightnessLow,
+                    contentDescription = null,
+                    tint = AnkioTheme.colorScheme.primary,
+                )
+            },
+            position = if (options.showDisplayScale) SettingCardPosition.Last else SettingCardPosition.Single,
+        )
 
         Spacer(Modifier.height(4.dp))
     }

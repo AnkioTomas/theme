@@ -58,6 +58,26 @@ fun isInDarkTheme(): Boolean {
 }
 
 /**
+ * 界面缩放（「显示比例」）的真正入口。
+ *
+ * 基准密度取自 `LocalContext` 的 `displayMetrics`，**不是** [LocalDensity]：
+ * ThemeSheet / ThemeToast / ThemeSheetWindow / ThemeLoadingDialog 各自开新窗口，
+ * 窗口的 LocalDensity 是系统原始密度。若以 LocalDensity 为基准，悬浮窗内容就不会被缩放，
+ * 与 Activity 内的排版不一致。以设备密度为基准则所有窗口结果一致。
+ */
+@Composable
+internal fun scaledDisplayDensity(scale: Float): Density {
+    val metrics = LocalContext.current.resources.displayMetrics
+    val fontScale = LocalContext.current.resources.configuration.fontScale
+    return remember(metrics.density, fontScale, scale) {
+        Density(
+            density = metrics.density * scale,
+            fontScale = fontScale * scale,
+        )
+    }
+}
+
+/**
  * Compose 主题入口。根据 [uiMode] 切换 Miuix / Material。
  *
  * @param appSettings 主题配置；为 null 时从 [ThemeSettings] 读取（需先调用 [ThemeSettings.init]）
@@ -76,16 +96,9 @@ fun AutoTheme(
         if (fixedPalette) DesignPalette.extraColors(darkTheme) else appExtraColors(darkTheme)
     }
 
-    // 全局缩放：把当前设备 density 按用户设置的百分比放缩，影响所有子组件的 dp/sp。
-    // 这是"显示比例"设置真正生效的入口 —— 修改 LocalDensity 后整棵子树自动按新密度重新测量。
-    val baseDensity = LocalDensity.current
-    val scale = settings.displayPercentage / 100f
-    val scaledDensity = remember(baseDensity, scale) {
-        Density(
-            density = baseDensity.density * scale,
-            fontScale = baseDensity.fontScale * scale,
-        )
-    }
+    // 全局缩放：把设备 density 按用户设置的百分比放缩，影响所有子组件的 dp/sp。
+    // 修改 LocalDensity 后整棵子树自动按新密度重新测量。
+    val scaledDensity = scaledDisplayDensity(settings.displayPercentage / 100f)
 
     CompositionLocalProvider(
         LocalDensity provides scaledDensity,
@@ -116,9 +129,12 @@ private fun MaterialBlock(
 ) {
     val context = LocalContext.current
     val fixedPalette = !appSettings.colorMode.isMonet
-    val colorScheme = remember(appSettings.keyColor, darkTheme, fixedPalette) {
-        if (fixedPalette) DesignPalette.materialScheme(darkTheme)
+    // AMOLED 纯黑：深色 + DARK_AMOLED 模式下 background/surface 一律压成纯黑
+    val amoledBlack = darkTheme && appSettings.colorMode.isAmoled
+    val colorScheme = remember(appSettings.keyColor, darkTheme, fixedPalette, amoledBlack) {
+        val scheme = if (fixedPalette) DesignPalette.materialScheme(darkTheme)
         else resolveColorScheme(context, appSettings.keyColor, darkTheme)
+        if (amoledBlack) scheme.copy(background = Color.Black, surface = Color.Black) else scheme
     }
     val tokens = remember(colorScheme, darkTheme, fixedPalette) {
         DesignTokens(
@@ -186,7 +202,15 @@ private fun MiuixWrapped(
     }
 
     // MiuixTheme 不设置 LocalContentColor（库默认 Color.Black），未显式传色的 Text/Icon 在深色下会发黑。
-    MiuixTheme(controller = controller) {
+    val rawColors = controller.currentColors()
+    // AMOLED 纯黑：深色 + DARK_AMOLED 模式下 background/surface 一律压成纯黑。
+    // LocalColors 在 Miuix 内部是 internal，只能在外面解析完颜色后用 colors 重载注入。
+    val miuixColors = remember(rawColors, darkTheme, appSettings.colorMode) {
+        if (darkTheme && appSettings.colorMode.isAmoled) {
+            rawColors.copy(background = Color.Black, surface = Color.Black)
+        } else rawColors
+    }
+    MiuixTheme(colors = miuixColors) {
         CompositionLocalProvider(MiuixLocalContentColor provides MiuixTheme.colorScheme.onSurface) {
             content()
         }

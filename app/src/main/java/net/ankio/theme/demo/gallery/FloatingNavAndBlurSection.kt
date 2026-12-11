@@ -84,7 +84,7 @@ fun FloatingNavAndBlurSection() {
             ) {
                 androidx.compose.material3.Text(
                     "模糊背景内容",
-                    style = AnkioTheme.textStyles.body,
+                    style = AnkioTheme.textStyles.body2,
                     color = AnkioTheme.colorScheme.onSurface,
                 )
             }

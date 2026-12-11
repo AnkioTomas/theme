@@ -21,6 +21,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -104,6 +105,9 @@ fun AutoTheme(
  * Material 主题块：解析 ColorScheme + 同步状态栏 + 应用 [MaterialTheme]。
  * Miuix 与 Material 分支共享此实现。
  */
+/** 全局共享的 Shapes 实例：避免每次 [MaterialBlock] 重组新建对象，导致下游形状无法跳过重组 */
+private val AppShapesInstance: Shapes = appShapes()
+
 @Composable
 private fun MaterialBlock(
     appSettings: AppSettings,
@@ -129,7 +133,7 @@ private fun MaterialBlock(
     CompositionLocalProvider(LocalDesignTokens provides tokens) {
         MaterialTheme(
             colorScheme = colorScheme,
-            shapes = appShapes(),
+            shapes = AppShapesInstance,
             typography = AppTypography,
             content = content
         )

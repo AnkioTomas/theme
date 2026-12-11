@@ -17,6 +17,7 @@ package net.ankio.theme.compat
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import top.yukonga.miuix.kmp.basic.SpinnerEntry
@@ -37,8 +38,8 @@ fun ThemeSuperDropdown(
     enabled: Boolean = true,
     showValue: Boolean = true,
 ) {
-    val spinnerItems = items.map { titleText ->
-        SpinnerEntry(title = titleText)
+    val spinnerItems = remember(items) {
+        items.map { titleText -> SpinnerEntry(title = titleText) }
     }
     ThemeSuperSpinner(
         items = spinnerItems,

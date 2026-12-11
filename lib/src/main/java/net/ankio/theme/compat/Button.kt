@@ -11,6 +11,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -206,7 +207,7 @@ private fun MaterialThemeButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = groupPosition?.let { groupShape(it, bigRadius, smallRadius) }
-        ?: RoundedCornerShape(24.dp)
+        ?: remember { RoundedCornerShape(24.dp) }
     val colors = AnkioTheme.colorScheme
 
     when (style) {

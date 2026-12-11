@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,8 +37,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.ankio.theme.AnkioTheme
 import net.ankio.theme.R
-import net.ankio.theme.ThemeSettings
-import net.ankio.theme.compat.ThemeSuperDropdown
 import net.ankio.theme.compat.ThemeSuperSpinner
 import net.ankio.theme.compat.ThemeSwitch
 import net.ankio.theme.compat.ThemeText
@@ -161,23 +160,25 @@ internal fun ThemeColorSelector(
     } else {
         entries.toMap()
     }
-    val items = themeKeyOptions.map { key ->
-        SpinnerEntry(
-            icon = { iconModifier ->
-                Box(
-                    modifier = iconModifier,
-                    contentAlignment = Alignment.Center,
-                ) {
+    val items = remember(themeKeyOptions, keyLabels) {
+        themeKeyOptions.map { key ->
+            SpinnerEntry(
+                icon = { iconModifier ->
                     Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(Color(seedColorFromThemeKey(key))),
-                    )
-                }
-            },
-            title = keyLabels[key] ?: key,
-        )
+                        modifier = iconModifier,
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(Color(seedColorFromThemeKey(key))),
+                        )
+                    }
+                },
+                title = keyLabels[key] ?: key,
+            )
+        }
     }
     val selectedIndex = themeKeyOptions.indexOf(value).coerceIn(0, items.size - 1)
     val (topPad, bottomPad) = position.toVerticalPadding()

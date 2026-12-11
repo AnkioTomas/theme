@@ -27,9 +27,15 @@ Compose 主题与组件库：在 **Miuix KMP** 与 **Material 3** 之间提供�
 
 - **一套 API，两套引擎** — `LocalUiMode` 在 Miuix / Material 间切换，业务不写 `if (Miuix)`。
 - **统一令牌** — `AnkioTheme.colorScheme`、`AnkioTheme.textStyles`、语义色 `semantic.*`。
-- **40+ 兼容组件** — 按钮、表单、导航、弹窗、进度等，见 [组件索引](wiki/components/README.md)。
-- **内置设置页** — `UiSettingsScreen` 可嵌入，改主题后 `recreateForThemeChange()`。
-- **Overlay 能力** — `ThemeSheet.show(context)`、`ThemeToast`（`TYPE_APPLICATION_OVERLAY`；Toast 可降级系统 Toast，Sheet 需悬浮窗权限）。
+- **42+ 兼容组件** — 按钮、表单、导航、弹窗、进度、模糊、悬浮底栏等，见 [组件索引](wiki/components/README.md)。
+- **毛玻璃模糊** — `Modifier.themeBlur(radius)`，API 31+ GPU 加速 RenderEffect，API 30 软件回退。
+- **悬浮底栏** — `ThemeFloatingNavigationBar`，圆角 + 模糊 + 离边距，Miuix 委托原生 `FloatingNavigationBar`。
+- **AMOLED 纯黑** — `ColorMode.DARK_AMOLED` 在 Material / Miuix 双引擎下 `background` / `surface` 压成 `Color.Black`。
+- **内置设置页** — `UiSettingsScreen` 可嵌入，分组「外观」+「显示」，改主题后 `recreateForThemeChange()`。
+- **Overlay 能力** — `ThemeSheet.show(context)`、`ThemeToast`（`TYPE_APPLICATION_OVERLAY`；Toast 走 `AutoTheme` 跟随用户主题，Sheet 需悬浮窗权限）。
+- **悬浮窗三件套** — `OverlayLifecycleOwner` 同时提供 `LifecycleOwner` + `SavedStateRegistryOwner` + `ViewModelStoreOwner`，悬浮窗内容可用 `viewModel()`。
+- **界面缩放** — `ThemeSettings.displayPercentage` 控制全局 `LocalDensity`，缩放文字与控件。
+- **预测性返回** — `ThemeApp` / `ThemeNav` 配合 manifest `enableOnBackInvokedCallback="true"` 使用系统预测性返回手势。
 - **8 主题预览** — `lib` debug 源集 `@PreviewAll`，覆盖 Miuix/Material × 浅/深/Monet。
 
 ---
@@ -39,9 +45,13 @@ Compose 主题与组件库：在 **Miuix KMP** 与 **Material 3** 之间提供�
 | 项 | 值 |
 |---|---|
 | minSdk | 30 |
+| compileSdk | 36.1（API 36 minor 1） |
 | Java | 17 |
-| Compose | BOM 2025.08+ |
-| 依赖 | Miuix KMP 0.8.7、Material 3 |
+| AGP | 9.5.3 |
+| Kotlin | 2.5.0 |
+| Compose | BOM 2026.12.00 |
+| Material3 | 1.5.0 |
+| 依赖 | Miuix KMP 0.8.8 |
 
 ---
 
@@ -109,6 +119,27 @@ fun MyScreen() {
 }
 ```
 
+### 悬浮底栏 + 模糊
+
+```kotlin
+ThemeFloatingNavigationBar {
+    ThemeFloatingNavigationBarItem(selected, onClick, Icons.Filled.Home, "首页")
+    ThemeFloatingNavigationBarItem(!selected, onClick, Icons.Filled.Settings, "设置")
+}
+```
+
+### 毛玻璃背景
+
+```kotlin
+Box(
+    Modifier
+        .themeBlur(24.dp)
+        .background(colorScheme.surfaceContainer.copy(alpha = 0.85f))
+) {
+    // 内容
+}
+```
+
 约定：`ThemeText` 需显式 `color`；按钮内优先 `ThemeButtonLabel` 或 `text` 重载。详见 [Wiki 通用约定](wiki/README.md)。
 
 ---
@@ -121,9 +152,10 @@ fun MyScreen() {
 | 文本/图标 | [text-icons](wiki/components/text-icons.md) | `ThemeText`, `ThemeIcon`, `ThemeSmallTitle` |
 | 容器 | [containers](wiki/components/containers.md) | `ThemeSurface`, `ThemeCard`, `ThemeFloatingToolbar` |
 | 表单 | [forms](wiki/components/forms.md) | `ThemeTextField`, `ThemeSearchBar`, `ThemeSuperSpinner` |
-| 导航 | [navigation](wiki/components/navigation.md) | `ThemeTopAppBar`, `ThemeNavigationBar`, `ThemeTabRow` |
+| 导航 | [navigation](wiki/components/navigation.md) | `ThemeTopAppBar`, `ThemeNavigationBar`, `ThemeFloatingNavigationBar`, `ThemeTabRow` |
 | 反馈 | [feedback](wiki/components/feedback.md) | `ThemePullToRefresh`, `ThemeProgressIndicator` |
 | 弹窗 | [popups](wiki/components/popups.md) | `ThemeSuperListPopup`, `ThemeSuperDropdown` |
+| 模糊 | — | `Modifier.themeBlur(radius)` |
 | 设置 | [settings-widgets](wiki/settings-widgets.md) | `SettingCard`, `UiSettingsScreen` |
 | Sheet | [sheet](wiki/sheet.md) | `ThemeSheet.show`, `ThemeBottomSheet` |
 | Toast | [toast](wiki/toast.md) | `ThemeToast.show` |
@@ -135,10 +167,10 @@ fun MyScreen() {
 ## 演示 App
 
 ```bash
-./gradlew :app:installDebug
+./gradlew :theme-demo:installDebug
 ```
 
-`app` 模块提供 **组件目录**（按钮、表单、导航、Toast、Sheet 等），与 Wiki 分类一一对应。结构见 [预览与 Demo](wiki/preview-and-demo.md)。
+`app` 模块提供 **组件目录**（按钮、表单、导航、悬浮底栏、模糊、Toast、Sheet 等），与 Wiki 分类一一对应。结构见 [预览与 Demo](wiki/preview-and-demo.md)。
 
 ---
 

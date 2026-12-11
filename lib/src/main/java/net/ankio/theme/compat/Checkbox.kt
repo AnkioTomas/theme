@@ -15,14 +15,20 @@
 
 package net.ankio.theme.compat
 
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.state.ToggleableState
 import net.ankio.theme.LocalUiMode
 import net.ankio.theme.UiMode
 import top.yukonga.miuix.kmp.basic.Checkbox as MiuixCheckbox
 
-/** Checkbox：Miuix 用 MiuixCheckbox，Material 用 Checkbox */
+/**
+ * Checkbox 兼容层。
+ *
+ * Material 分支内部使用新 [TriStateCheckbox] + [ToggleableState] API，
+ * 对外暴露 `(checked, onCheckedChange)` 简单 Boolean 签名。
+ */
 @Composable
 fun ThemeCheckbox(
     checked: Boolean,
@@ -31,11 +37,11 @@ fun ThemeCheckbox(
     enabled: Boolean = true
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> Checkbox(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
+        UiMode.Material -> TriStateCheckbox(
+            state = if (checked) ToggleableState.On else ToggleableState.Off,
+            onClick = { onCheckedChange?.invoke(!checked) },
             modifier = modifier,
-            enabled = enabled
+            enabled = enabled,
         )
 
         UiMode.Miuix -> MiuixCheckbox(

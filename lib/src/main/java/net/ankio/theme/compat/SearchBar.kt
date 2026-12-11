@@ -16,9 +16,13 @@
 package net.ankio.theme.compat
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.ExpandedDockedSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import net.ankio.theme.LocalUiMode
 import net.ankio.theme.UiMode
@@ -27,7 +31,8 @@ import top.yukonga.miuix.kmp.basic.SearchBar as MiuixSearchBar
 
 /**
  * 搜索栏兼容层。
- * Material 使用 SearchBar，Miuix 使用 Miuix SearchBar + InputField。
+ * Material 内部使用新 `SearchBarState` + `ExpandedDockedSearchBar` API，
+ * Miuix 使用 Miuix SearchBar + InputField。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,15 +46,29 @@ fun ThemeSearchBar(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> SearchBar(
-            query = query,
-            onQueryChange = onQueryChange,
-            onSearch = onSearch ?: {},
-            active = expanded,
-            onActiveChange = onExpandedChange,
-            modifier = modifier,
-            content = content,
-        )
+        UiMode.Material -> {
+            val searchBarState = rememberSearchBarState(
+                initialValue = if (expanded) SearchBarValue.Expanded else SearchBarValue.Collapsed,
+            )
+            LaunchedEffect(expanded) {
+                if (expanded) searchBarState.animateToExpanded()
+                else searchBarState.animateToCollapsed()
+            }
+            ExpandedDockedSearchBar(
+                state = searchBarState,
+                inputField = {
+                    SearchBarDefaults.InputField(
+                        query = query,
+                        onQueryChange = onQueryChange,
+                        onSearch = onSearch ?: {},
+                        expanded = expanded,
+                        onExpandedChange = onExpandedChange,
+                    )
+                },
+                modifier = modifier,
+                content = content,
+            )
+        }
 
         UiMode.Miuix -> MiuixSearchBar(
             inputField = {

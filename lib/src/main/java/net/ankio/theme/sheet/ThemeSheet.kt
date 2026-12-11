@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.PixelFormat
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -23,7 +22,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
@@ -241,11 +241,11 @@ object ThemeSheet {
             detached = true
             onDetach?.invoke()
             viewRef?.get()?.let { view ->
-                runCatching {
+                try {
                     if (windowManager != null && view.isAttachedToWindow) {
                         windowManager.removeViewImmediate(view)
                     }
-                }
+                } catch (_: Exception) {}
             }
             overlayOwner?.destroy()
         }
@@ -259,7 +259,10 @@ fun ThemeBottomSheet(
     shape: ThemeSheetShape = ThemeSheetShape.TopRounded,
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     val sheetModifier = when (shape) {
         ThemeSheetShape.TopRounded -> Modifier
         ThemeSheetShape.FullyRounded -> Modifier.fullyRoundedSheetInsets()

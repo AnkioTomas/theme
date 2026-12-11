@@ -16,7 +16,9 @@
 package net.ankio.theme.compat
 
 import kotlin.ranges.ClosedFloatingPointRange
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import net.ankio.theme.LocalUiMode
@@ -25,6 +27,7 @@ import top.yukonga.miuix.kmp.basic.Slider as MiuixSlider
 
 /** Slider：Miuix 用 MiuixSlider，Material 用 Slider */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun ThemeSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
@@ -35,15 +38,20 @@ fun ThemeSlider(
     onValueChangeFinished: (() -> Unit)? = null
 ) {
     when (LocalUiMode.current) {
-        UiMode.Material -> Slider(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier,
-            enabled = enabled,
-            valueRange = valueRange,
-            steps = steps,
-            onValueChangeFinished = onValueChangeFinished
-        )
+        UiMode.Material -> {
+            val state = rememberSliderState(
+                value = value,
+                steps = steps,
+                trackRange = valueRange,
+            )
+            Slider(
+                state = state,
+                onValueChange = onValueChange,
+                modifier = modifier,
+                enabled = enabled,
+                onValueChangeFinished = onValueChangeFinished,
+            )
+        }
 
         UiMode.Miuix -> MiuixSlider(
             value = value,

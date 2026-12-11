@@ -128,7 +128,7 @@ fun ThemeTopAppBar(
                     title = title,
                     modifier = modifier,
                     color = colors.surface,
-                    largeTitle = null,
+                    largeTitle = title,
                     navigationIcon = navigationIcon,
                     actions = actions,
                     scrollBehavior = null,

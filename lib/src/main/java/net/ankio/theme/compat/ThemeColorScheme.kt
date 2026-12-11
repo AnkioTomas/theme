@@ -92,11 +92,10 @@ data class ThemeColorScheme(
             onSurface = scheme.onSurface,
             surfaceVariant = scheme.surfaceVariant,
             onSurfaceVariant = scheme.onSurfaceVariant,
-                // surfaceContainer* 在部分 Material 版本中不存在，用 lerp 在 surface 与 surfaceVariant 间插值生成明度层级（MD3 做法）
-                surfaceContainer = lerp(scheme.surface, scheme.surfaceVariant, 0.5f),
-                surfaceContainerLow = lerp(scheme.surface, scheme.surfaceVariant, 0.25f),
-                surfaceContainerHigh = lerp(scheme.surface, scheme.surfaceVariant, 0.75f),
-            surfaceContainerHighest = scheme.surfaceVariant,
+            surfaceContainer = scheme.surfaceContainer,
+            surfaceContainerLow = scheme.surfaceContainerLow,
+            surfaceContainerHigh = scheme.surfaceContainerHigh,
+            surfaceContainerHighest = scheme.surfaceContainerHighest,
             outline = scheme.outline,
             outlineVariant = scheme.outlineVariant,
         )
@@ -113,8 +112,8 @@ data class ThemeColorScheme(
             onSecondary = c.onSecondary,
             secondaryContainer = c.secondaryContainer,
             onSecondaryContainer = c.onSecondaryContainer,
-            tertiary = c.tertiaryContainer, // Miuix 无 tertiary，用 tertiaryContainer 近似
-            onTertiary = c.onTertiaryContainer,
+            tertiary = c.primary, // Miuix 无 tertiary，用 primary 近似前景色（与容器色区分）
+            onTertiary = c.onPrimary,
             tertiaryContainer = c.tertiaryContainer,
             onTertiaryContainer = c.onTertiaryContainer,
             error = c.error,
@@ -128,11 +127,11 @@ data class ThemeColorScheme(
             surfaceVariant = c.surfaceVariant,
             onSurfaceVariant = c.onSurfaceContainerVariant, // Miuix 无 onSurfaceVariant
             surfaceContainer = c.surfaceContainer,
-                surfaceContainerLow = lerp(
-                    c.surface,
-                    c.surfaceContainer,
-                    0.5f
-                ), // Miuix 无 surfaceContainerLow，插值生成
+            surfaceContainerLow = lerp(
+                c.surface,
+                c.surfaceContainer,
+                0.5f,
+            ), // Miuix 无 surfaceContainerLow，插值生成
             surfaceContainerHigh = c.surfaceContainerHigh,
             surfaceContainerHighest = c.surfaceContainerHighest,
             outline = c.outline,
